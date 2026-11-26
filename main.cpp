@@ -1,15 +1,18 @@
 #include <iostream>
 #include <string>
-#include <limits>
-
 using namespace std;
 
-struct Node {
-    string page;
+class Node {
+public:
+    string url;
     Node* prev;
     Node* next;
 
-    Node(const string& value) : page(value), prev(nullptr), next(nullptr) {}
+    Node(string u) {
+        url = u;
+        prev = NULL;
+        next = NULL;
+    }
 };
 
 class BrowserHistory {
@@ -18,141 +21,137 @@ private:
     Node* tail;
     Node* current;
 
-    void clearForwardHistory() {
-        if (current == nullptr) {
-            return;
-        }
-
-        Node* node = current->next;
-        current->next = nullptr;
-        tail = current;
-
-        while (node != nullptr) {
-            Node* nextNode = node->next;
-            delete node;
-            node = nextNode;
-        }
-    }
-
 public:
-    BrowserHistory() : head(nullptr), tail(nullptr), current(nullptr) {}
-
-    ~BrowserHistory() {
-        clearHistory();
+    BrowserHistory() {
+        head = NULL;
+        tail = NULL;
+        current = NULL;
     }
 
-    void visitPage(const string& page) {
-        if (page.empty()) {
-            cout << "Page name or URL cannot be empty.\n";
-            return;
-        }
+    void visitPage(string url) {
+        Node* newNode = new Node(url);
 
-        clearForwardHistory();
-
-        Node* newNode = new Node(page);
-
-        if (current == nullptr) {
+        if (current == NULL) {
             head = tail = current = newNode;
-        } else {
+        }
+        else {
+            Node* temp = current->next;
+
+            while (temp != NULL) {
+                Node* nextNode = temp->next;
+                delete temp;
+                temp = nextNode;
+            }
+
+            current->next = NULL;
+            tail = current;
+
             newNode->prev = current;
             current->next = newNode;
-            current = tail = newNode;
+
+            current = newNode;
+            tail = newNode;
         }
 
-        cout << "Visited: " << page << '\n';
+        cout << "Page visited: " << url << endl;
     }
 
     void goBack() {
-        if (current == nullptr || current->prev == nullptr) {
-            cout << "No previous page available.\n";
-            return;
+        if (current == NULL || current->prev == NULL) {
+            cout << "No previous page available." << endl;
         }
-
-        current = current->prev;
-        cout << "Current page: " << current->page << '\n';
+        else {
+            current = current->prev;
+            cout << "Current Page: " << current->url << endl;
+        }
     }
 
     void goForward() {
-        if (current == nullptr || current->next == nullptr) {
-            cout << "No forward page available.\n";
-            return;
+        if (current == NULL || current->next == NULL) {
+            cout << "No forward page available." << endl;
         }
-
-        current = current->next;
-        cout << "Current page: " << current->page << '\n';
+        else {
+            current = current->next;
+            cout << "Current Page: " << current->url << endl;
+        }
     }
 
-    void showCurrentPage() const {
-        if (current == nullptr) {
-            cout << "No page is currently open.\n";
-            return;
+    void showCurrentPage() {
+        if (current == NULL) {
+            cout << "No page is currently open." << endl;
         }
-
-        cout << "Current page: " << current->page << '\n';
+        else {
+            cout << "Current Page: " << current->url << endl;
+        }
     }
 
-    void searchHistory(const string& page) const {
+    void searchHistory(string url) {
         Node* temp = head;
         bool found = false;
 
-        while (temp != nullptr) {
-            if (temp->page == page) {
-                cout << "Page found in browsing history: " << temp->page;
-                if (temp == current) {
-                    cout << " (current page)";
-                }
-                cout << '\n';
+        while (temp != NULL) {
+            if (temp->url.find(url) != string::npos) {
+                cout << "Found: " << temp->url << endl;
                 found = true;
             }
             temp = temp->next;
         }
 
         if (!found) {
-            cout << "Page not found in browsing history.\n";
+            cout << "Page not found in history." << endl;
         }
     }
 
-    void displayHistory() const {
-        if (head == nullptr) {
-            cout << "Browsing history is empty.\n";
+    void displayHistory() {
+        if (head == NULL) {
+            cout << "History is empty." << endl;
             return;
         }
 
-        cout << "\nBrowsing History:\n";
         Node* temp = head;
-        int position = 1;
 
-        while (temp != nullptr) {
-            cout << position << ". " << temp->page;
+        cout << "\nBrowser History:\n";
+
+        while (temp != NULL) {
+            cout << temp->url;
+
             if (temp == current) {
-                cout << "  <-- Current Page";
+                cout << " <-- Current Page";
             }
-            cout << '\n';
+
+            cout << endl;
             temp = temp->next;
-            ++position;
         }
     }
 
     void clearHistory() {
         Node* temp = head;
 
-        while (temp != nullptr) {
+        while (temp != NULL) {
             Node* nextNode = temp->next;
             delete temp;
             temp = nextNode;
         }
 
-        head = tail = current = nullptr;
+        head = NULL;
+        tail = NULL;
+        current = NULL;
+
+        cout << "Browser history cleared." << endl;
+    }
+
+    ~BrowserHistory() {
+        clearHistory();
     }
 };
 
 int main() {
     BrowserHistory browser;
     int choice;
-    string page;
+    string url;
 
-    while (true) {
-        cout << "\n===== Browser History Simulator =====\n";
+    do {
+        cout << "\n===== BROWSER HISTORY SIMULATOR =====\n";
         cout << "1. Visit Page\n";
         cout << "2. Back\n";
         cout << "3. Forward\n";
@@ -160,54 +159,54 @@ int main() {
         cout << "5. Search History\n";
         cout << "6. Display History\n";
         cout << "7. Clear History\n";
-        cout << "0. Exit\n";
-        cout << "Enter your choice: ";
+        cout << "8. Exit\n";
 
-        if (!(cin >> choice)) {
-            if (cin.eof()) {
-                break;
-            }
-            cin.clear();
-            cin.ignore(numeric_limits<streamsize>::max(), '\n');
-            cout << "Invalid input. Please enter a number.\n";
-            continue;
-        }
-        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+        cout << "Enter your choice: ";
+        cin >> choice;
+        cin.ignore();
 
         switch (choice) {
-            case 1:
-                cout << "Enter webpage URL or name: ";
-                getline(cin, page);
-                browser.visitPage(page);
-                break;
-            case 2:
-                browser.goBack();
-                break;
-            case 3:
-                browser.goForward();
-                break;
-            case 4:
-                browser.showCurrentPage();
-                break;
-            case 5:
-                cout << "Enter webpage to search: ";
-                getline(cin, page);
-                browser.searchHistory(page);
-                break;
-            case 6:
-                browser.displayHistory();
-                break;
-            case 7:
-                browser.clearHistory();
-                cout << "Browsing history cleared.\n";
-                break;
-            case 0:
-                cout << "Exiting Browser History Simulator.\n";
-                return 0;
-            default:
-                cout << "Invalid choice. Please try again.\n";
+        case 1:
+            cout << "Enter URL: ";
+            getline(cin, url);
+            browser.visitPage(url);
+            break;
+
+        case 2:
+            browser.goBack();
+            break;
+
+        case 3:
+            browser.goForward();
+            break;
+
+        case 4:
+            browser.showCurrentPage();
+            break;
+
+        case 5:
+            cout << "Enter URL to search: ";
+            getline(cin, url);
+            browser.searchHistory(url);
+            break;
+
+        case 6:
+            browser.displayHistory();
+            break;
+
+        case 7:
+            browser.clearHistory();
+            break;
+
+        case 8:
+            cout << "Exiting Browser History Simulator." << endl;
+            break;
+
+        default:
+            cout << "Invalid choice. Try again." << endl;
         }
-    }
+
+    } while (choice != 8);
 
     return 0;
 }
