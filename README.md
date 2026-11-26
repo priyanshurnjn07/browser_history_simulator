@@ -8,7 +8,7 @@ A console-based browser history simulator developed in **C++** using a **Doubly 
 - **Back:** Navigate to the previously visited webpage.
 - **Forward:** Move to the next webpage in the browsing history.
 - **Current Page:** Display the currently active webpage.
-- **Search History:** Search for a webpage in the browsing history.
+- **Search History:** Search for a URL or part of a URL in the browsing history.
 - **Display History:** View all visited webpages and identify the current page.
 - **Clear History:** Delete all browsing history.
 
@@ -17,7 +17,7 @@ When a new page is visited after moving backward, the simulator removes the forw
 ## Data Structure
 
 The project uses a **Doubly Linked List**. Each node stores:
-- The webpage name or URL.
+- The webpage URL.
 - A `prev` pointer to the previous page.
 - A `next` pointer to the next page.
 
@@ -54,7 +54,7 @@ cd browser_history_simulator
 Compile the program:
 
 ```bash
-g++ -std=c++17 main.cpp -o browser_history
+g++ -std=c++11 main.cpp -o browser_history
 ```
 
 Run on Linux or macOS:
@@ -78,7 +78,7 @@ browser_history.exe
 5. Search History
 6. Display History
 7. Clear History
-0. Exit
+8. Exit
 
 ## Concepts Practiced
 
